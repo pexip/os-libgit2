@@ -1,3 +1,9 @@
+libgit2 (1.8.4+ds-3+pexip24u1) pexip; urgency=medium
+
+  * New upstream release
+
+ -- Huw Jones <huw@pexip.com>  Fri, 07 Mar 2025 11:03:51 +0000
+
 libgit2 (1.8.4+ds-3) unstable; urgency=medium
 
   * Use mbedTLS default cipher list for TLS handshake (Closes: #1088281)
