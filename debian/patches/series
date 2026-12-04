@@ -1,2 +1,4 @@
 disable-online-tests.patch
 disable-flaky-stat-tests.patch
+
+pexip-0001-deprecated-symbols.patch
