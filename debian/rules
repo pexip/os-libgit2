@@ -24,7 +24,9 @@ COMMON_CMAKE_FLAGS = \
 	-DUSE_HTTPS=OpenSSL \
 	-DUSE_HTTP_PARSER=llhttp \
 	-DUSE_NTLMCLIENT=OFF \
-	-DUSE_SSH=ON
+	-DUSE_SSH=ON \
+	-DUSE_SHA1=OpenSSL-FIPS \
+	-DUSE_SHA256=OpenSSL-FIPS
 
 # The stat() in the Git fs layer has some issues
 export GITTEST_FLAKY_STAT = true
