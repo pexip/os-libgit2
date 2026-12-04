@@ -1,9 +1,11 @@
 #!/usr/bin/make -f
 # -*- makefile -*-
 
-# This rules file has 2 streams, the build-debian-devel stream builds
-# the static library and the build-debian-release builds the dynamic
-# library.
+# This rules file has multiple streams:
+# - build-debian-static: static library, SHA-1 hashes only
+# - build-debian-shared: shared library, SHA-1 hashes only
+# - build-debian-static-experimental: static library, SHA-256 support
+# - build-debian-shared-experimental: shared library, SHA-256 support
 
 # Uncomment this to turn on verbose mode.
 #export DH_VERBOSE=1
@@ -19,8 +21,8 @@ COMMON_CMAKE_FLAGS = \
 	-DENABLE_REPRODUCIBLE_BUILDS=ON \
 	-DREGEX_BACKEND=pcre2 \
 	-DUSE_GSSAPI=ON \
-	-DUSE_HTTPS=mbedTLS \
-	-DUSE_HTTP_PARSER=http-parser \
+	-DUSE_HTTPS=OpenSSL \
+	-DUSE_HTTP_PARSER=llhttp \
 	-DUSE_NTLMCLIENT=OFF \
 	-DUSE_SSH=ON
 
@@ -30,23 +32,52 @@ export GITTEST_FLAKY_STAT = true
 %:
 	dh $@ --buildsystem=cmake
 
-override_dh_auto_configure:
-	dh_auto_configure --builddirectory=build-debian-devel -- \
+override_dh_auto_configure-arch:
+	dh_auto_configure --builddirectory=build-debian-static-experimental -- \
 		-DBUILD_SHARED_LIBS=OFF \
+		-DEXPERIMENTAL_SHA256=ON \
 		$(COMMON_CMAKE_FLAGS)
-	dh_auto_configure --builddirectory=build-debian-release -- \
+	dh_auto_configure --builddirectory=build-debian-static -- \
+		-DBUILD_SHARED_LIBS=OFF \
+		-DEXPERIMENTAL_SHA256=OFF \
+		$(COMMON_CMAKE_FLAGS)
+	dh_auto_configure --builddirectory=build-debian-shared-experimental -- \
 		-DBUILD_SHARED_LIBS=ON \
+		-DEXPERIMENTAL_SHA256=ON \
+		-DCMAKE_SHARED_LINKER_FLAGS_NONE=-Wl,--version-script=$(CURDIR)/debian/libgit2-experimental.map \
+		$(COMMON_CMAKE_FLAGS)
+	dh_auto_configure --builddirectory=build-debian-shared -- \
+		-DBUILD_SHARED_LIBS=ON \
+		-DEXPERIMENTAL_SHA256=OFF \
 		$(COMMON_CMAKE_FLAGS)
 
-override_dh_auto_build:
-	dh_auto_build --builddirectory=build-debian-devel
-	dh_auto_build --builddirectory=build-debian-release
+override_dh_auto_configure-indep:
 
-override_dh_auto_install:
-	dh_auto_install --builddirectory=build-debian-devel
-	dh_auto_install --builddirectory=build-debian-release
+override_dh_auto_build-arch:
+	dh_auto_build --builddirectory=build-debian-static-experimental
+	dh_auto_build --builddirectory=build-debian-static
+	dh_auto_build --builddirectory=build-debian-shared-experimental
+	dh_auto_build --builddirectory=build-debian-shared
 
-override_dh_auto_test:
-	dh_auto_test --builddirectory=build-debian-devel
-	dh_auto_test --builddirectory=build-debian-release
+override_dh_auto_build-indep:
 
+override_dh_auto_install-arch:
+	dh_auto_install --builddirectory=build-debian-static-experimental --destdir=debian/tmp-experimental
+	dh_auto_install --builddirectory=build-debian-static --destdir=debian/tmp
+	dh_auto_install --builddirectory=build-debian-shared-experimental --destdir=debian/tmp-experimental
+	dh_auto_install --builddirectory=build-debian-shared --destdir=debian/tmp
+
+override_dh_auto_install-indep:
+
+override_dh_auto_test-arch:
+	dh_auto_test --builddirectory=build-debian-static-experimental
+	dh_auto_test --builddirectory=build-debian-static
+	dh_auto_test --builddirectory=build-debian-shared-experimental
+	dh_auto_test --builddirectory=build-debian-shared
+
+override_dh_auto_test-indep:
+
+override_dh_install:
+	dh_install -plibgit2-dev -plibgit2-1.9 --sourcedir=debian/tmp
+	dh_install -plibgit2-experimental-dev -plibgit2-experimental1.9 --sourcedir=debian/tmp-experimental
+	dh_install --remaining-packages
