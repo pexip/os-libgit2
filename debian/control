@@ -7,7 +7,7 @@ XSBC-Pexip-Original-Uploaders:
  Mohammed Bilal <mdbilal@disroot.org>,
  Timo Röhling <roehling@debian.org>,
 Build-Depends:
- debhelper-compat (= 13),
+ debhelper-compat (= 14),
  ca-certificates,
  cmake,
  libkrb5-dev,
@@ -48,9 +48,6 @@ Description: ${source:Synopsis} (development files)
 Package: libgit2-1.9
 Architecture: any
 Multi-Arch: same
-Depends:
- ${misc:Depends},
- ${shlibs:Depends},
 Description: ${source:Synopsis}
  ${source:Extended-Description}
 
@@ -76,9 +73,6 @@ Description: ${source:Synopsis} with SHA-256 support (development files)
 Package: libgit2-experimental1.9
 Architecture: any
 Multi-Arch: same
-Depends:
- ${misc:Depends},
- ${shlibs:Depends},
 Description: ${source:Synopsis} with SHA-256 support
  ${source:Extended-Description}
  .
