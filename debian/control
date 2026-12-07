@@ -48,6 +48,9 @@ Description: ${source:Synopsis} (development files)
 Package: libgit2-1.9
 Architecture: any
 Multi-Arch: same
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
 Description: ${source:Synopsis}
  ${source:Extended-Description}
 
@@ -73,6 +76,9 @@ Description: ${source:Synopsis} with SHA-256 support (development files)
 Package: libgit2-experimental1.9
 Architecture: any
 Multi-Arch: same
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
 Description: ${source:Synopsis} with SHA-256 support
  ${source:Extended-Description}
  .
